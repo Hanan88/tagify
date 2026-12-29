@@ -1634,7 +1634,7 @@ Tagify.prototype = {
         tagNodes.forEach((elm, idx) => getSetTagData(elm,  tagsDataSet[idx]))
         this.update({withoutChangeEvent:true})
 
-        fixCaretBetweenTags(tagNodes, this.state.hasFocus)
+        fixCaretBetweenTags(tagNodes)
         return s
     },
 

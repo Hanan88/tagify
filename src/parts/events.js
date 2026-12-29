@@ -805,6 +805,7 @@ export default {
                                     return
                                 }
 
+                                keepPlaceBeforeTag.call(this, range, true)
                                 range.insertNode(document.createElement('br'));
                                 window.getSelection().collapse(range.endContainer, range.endOffset);
                                 saveMixKey.call(this, target) // no "input" event follows (#1664)
@@ -1862,11 +1863,9 @@ export default {
                             this.state.hasFocus && anythingAfterNode.trim() && placeCaretAfterNode(addedNode.previousSibling)
                         }
 
-                        // if previous sibling does not exists (meanning the addedNode is the first node in this.DOM.input)
-                        // or, if the previous sibling is also a tag, add a zero-space character before (to allow showing the caret in Chrome)
-                        else if( !addedNode.previousSibling || getSetTagData(addedNode.previousSibling) ){
-                            addedNode.before(ZERO_WIDTH_CHAR)
-                        }
+                        // it is the first node, or comes after another tag or a "\n"
+                        else
+                            fixCaretBetweenTags([addedNode])
                     }
                 })
 
