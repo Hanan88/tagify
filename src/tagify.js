@@ -1020,7 +1020,19 @@ Tagify.prototype = {
         if( nodes.some(node => node.nodeType == 1 && !this.DOM.input.contains(node)) )
             this.update()
 
-        placeCaretAfterNode(inserted.findLast(node => this.DOM.input.contains(node) && node.nodeValue !== '')) // `onInputDOMChange()` removes an empty text at the end
+        const lastNode = inserted.findLast(node => this.DOM.input.contains(node) && node.nodeValue !== '') // `onInputDOMChange()` removes an empty text at the end
+
+        if( lastNode?.nodeType == 3 ){
+            // between a line break and a tag, what is typed next would be lost, or land on the line before (#1805)
+            if( lastNode.data.endsWith('\n') && isNodeTag.call(this, lastNode.nextSibling) )
+                lastNode.appendData(ZERO_WIDTH_CHAR)
+
+            // in the text: from a caret between it and a tag, Backspace in Firefox deletes the tag
+            window.getSelection().collapse(lastNode, lastNode.length)
+        }
+        else
+            placeCaretAfterNode(lastNode)
+
         this.setStateSelection()
     },
 
